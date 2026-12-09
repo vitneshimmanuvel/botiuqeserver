@@ -117,8 +117,10 @@ export default async function handler(req, res) {
   {
     try {
       const url = new URL(req.url, 'http://x')
-      const parts = url.pathname.split('/').filter(Boolean)
-      if (url.pathname === '/') return send(res, 200, { ok: true, name: 'Aurelle API' })
+      // On Vercel every path is rewritten to /api/index?__path=<original path>
+      const realPath = url.searchParams.get('__path') ?? url.pathname
+      const parts = realPath.split('/').filter(Boolean)
+      if (parts.length === 0) return send(res, 200, { ok: true, name: 'Aurelle API' })
       const data = body ? JSON.parse(body) : {}
       const authed = checkToken((req.headers.authorization || '').replace('Bearer ', ''))
       const M = req.method
